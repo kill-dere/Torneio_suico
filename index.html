@@ -1,62 +1,206 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Torneio Suíço de Magic</title>
-
-    <!-- Descrição e pré-visualização ao compartilhar o link -->
-    <meta
-      name="description"
-      content="Organize seu torneio de Magic: The Gathering em formato suíço, com pódio, classificação e timer."
-    />
-    <meta property="og:title" content="Torneio Suíço de Magic" />
-    <meta
-      property="og:description"
-      content="Emparelhamentos, classificação e pódio do seu torneio de Magic."
-    />
-    <meta name="theme-color" content="#0e1024" />
-
-    <!-- Fontes: Cormorant Garamond (títulos) e Outfit (interface) -->
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&amp;family=Outfit:wght@400;600&amp;display=swap"
-    />
-
-    <!-- Estilos do site -->
-    <link rel="stylesheet" href="style.css" />
-  </head>
-
-  <body>
-    <div class="wrap">
-      <!-- Cabeçalho: logo (clique para trocar), nome do grupo, nome do torneio e botão de tema -->
-      <header>
-        <div
-          class="wh"
-          title="Clique para trocar o logo"
-          onclick="up((d) => { S.logo = d; save(); logo(); })"
-        ></div>
-        <div class="titles">
-          <input
-            id="gn"
-            aria-label="Nome do grupo"
-            placeholder="Nome do grupo"
-            oninput="S.grp = this.value; save()"
-          />
-          <input
-            id="tn"
-            aria-label="Nome do torneio"
-            oninput="S.name = this.value; save()"
-          />
-        </div>
-        <button onclick="th()" aria-label="Alternar tema">◐</button>
-      </header>
-
-      <!-- Conteúdo principal: gerado por script.js (função render) -->
-      <main id="app"></main>
-    </div>
-
-    <!-- Lógica do torneio -->
-    <script src="script.js"></script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Torneio Suíço de Magic</title>
+<meta name='description' content='Organize seu torneio de Magic: The Gathering em formato suíço, com pódio, classificação e timer.'>
+<meta property='og:title' content='Torneio Suíço de Magic'>
+<meta property='og:description' content='Emparelhamentos, classificação e pódio do seu torneio de Magic.'>
+<meta name='theme-color' content='#0e1024'>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Outfit:wght@400;600&display=swap">
+<style>
+:root{--bg:#eceff7;--card:#fff;--ink:#1b1f3a;--mute:#646b8f;--line:#d5daec;--gold:#a8730a;--ac:#5b47d6;--on:#fff;--g1:#e8b94a55;--g2:#8f7cff44;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1024;--card:#171a33;--ink:#eceaf7;--mute:#9aa0c0;--line:#2a2f55;--gold:#e8b94a;--ac:#8f7cff;--on:#1a1204;--g1:#e8b94a26;--g2:#8f7cff33}}
+:root[data-theme="dark"]{--bg:#0e1024;--card:#171a33;--ink:#eceaf7;--mute:#9aa0c0;--line:#2a2f55;--gold:#e8b94a;--ac:#8f7cff;--on:#1a1204;--g1:#e8b94a26;--g2:#8f7cff33}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;min-height:100vh}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 12% 10%,var(--g1),transparent 45%),radial-gradient(circle at 88% 85%,var(--g2),transparent 50%);animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:scale(1.25) translate(4%,3%)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes deal{from{opacity:0;transform:translateY(24px) rotate(-3deg) scale(.96)}}
+@keyframes pop{0%{transform:scale(.94);opacity:.4}60%{transform:scale(1.03)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-5deg)}}
+.wrap{max-width:900px;margin:0 auto;padding:22px 16px 60px}
+h2{font:700 26px Cormorant Garamond,Georgia,serif;margin:0 0 12px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.wh{position:relative;flex:none;width:68px;height:68px;animation:spin 30s linear infinite}
+.wh i{position:absolute;inset:0;margin:auto;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fffa,var(--c) 62%);box-shadow:0 0 12px var(--c);transform:rotate(calc(var(--k)*72deg)) translateY(-26px)}
+#tn{flex:1;min-width:0;width:auto;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:2px 0;color:var(--ink);font:700 clamp(30px,8vw,52px)/1.1 Cormorant Garamond,Georgia,serif}
+#tn:focus{border-color:var(--gold);outline:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+button{font:600 14px Outfit,system-ui,sans-serif;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 14px;transition:transform .2s,border-color .2s,background .2s}
+button:hover{transform:translateY(-2px);border-color:var(--gold)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.pri,button.on{background:var(--gold);color:var(--on);border-color:var(--gold)}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+input{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0;width:100%}
+.row{display:flex;gap:8px;align-items:center}
+.orb{--c:#fff;flex:none;display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fffa,var(--c) 62%);box-shadow:0 0 12px var(--c);font:700 13px Cormorant Garamond,Georgia,serif;color:#0009}
+.orb.sm{width:22px;height:22px;font-size:11px}
+.orb.sel{outline:3px solid var(--gold);outline-offset:2px}
+#pl{display:grid;gap:10px;margin-top:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.pr{display:flex;gap:10px;align-items:center;padding:10px}
+.mg{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));margin-top:14px}
+.m{display:grid;gap:8px}
+.deal .m{animation:deal .6s both;animation-delay:calc(var(--i)*90ms)}
+.sd{--c:#888;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border-left:4px solid var(--c);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 20%,transparent),transparent);transition:opacity .3s}
+.sd b{display:block;line-height:1.2}.sd small{color:var(--mute)}
+.sd.l{opacity:.4}.sd.w{box-shadow:0 0 0 1px var(--gold),0 0 18px -4px var(--gold)}
+.vs{text-align:center;color:var(--mute);font:italic 600 18px Cormorant Garamond,Georgia,serif}
+.bt{display:grid;grid-template-columns:1fr auto 1fr;gap:6px}
+.bt button{padding:8px 6px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px}
+.bar{height:5px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;color:var(--mute);text-align:left;font-weight:600;padding:6px}
+td{padding:8px 6px;border-top:1px solid var(--line)}
+.rk{font:700 20px Cormorant Garamond,Georgia,serif;color:var(--gold);width:40px}
+.champ{text-align:center;padding:26px;margin-bottom:22px;border-color:var(--gold)}
+.champ .t{font-size:56px;animation:bob 2.4s ease-in-out infinite}
+.pop{animation:pop .5s}
+#tn,#gn{width:100%}#gn{border:0;border-radius:0;padding:0;background:none;font-size:15px;color:var(--mute)}#gn:focus{outline:none;color:var(--ink)}
+.wh{cursor:pointer}.wh.lg{animation:none}.wh img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.av{--c:#888;flex:none;display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 30% 30%,#fffa,var(--c) 62%);box-shadow:0 0 0 3px var(--c),0 0 18px -2px var(--c);font:700 22px Cormorant Garamond,Georgia,serif;color:#0009}
+.av img{width:100%;height:100%;object-fit:cover}.av.sm{width:26px;height:26px;font-size:12px;box-shadow:0 0 0 2px var(--c)}
+.col{display:grid;grid-template-columns:1fr 1fr;gap:4px}.col button{padding:4px 8px}
+.empty{text-align:center;padding:12px 0}.stk{position:relative;width:64px;height:88px;margin:14px auto}.stk i{position:absolute;inset:0;border-radius:10px;border:2px solid var(--gold);background:var(--card)}.stk i:first-child{transform:rotate(-14deg)}.stk i:last-child{transform:rotate(14deg)}
+.duel{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px}
+.fg{--c:#888;position:relative;display:grid;justify-items:center;gap:2px;padding:14px 6px 10px;border-radius:12px;text-align:center;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 22%,transparent),transparent);transition:opacity .3s}
+.fg b{line-height:1.2;overflow-wrap:anywhere}.fg small{color:var(--mute)}.fg.l{opacity:.4}.fg.w{box-shadow:0 0 0 1px var(--gold),0 0 20px -4px var(--gold)}
+.cr{position:absolute;top:-12px;font-style:normal;font-size:20px}
+.mine{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.sc{display:grid;grid-template-columns:1fr 1fr 1.6fr 1fr 1fr;gap:6px}.sc button{padding:8px 2px;font-size:13px}
+.tilt{transition:transform .15s}
+.sk{height:230px;background:linear-gradient(100deg,var(--card) 30%,var(--line) 50%,var(--card) 70%) 0 0/200% 100%;animation:sh 1s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:12px;margin:8px 0 18px}
+.pd{--c:#888;display:grid;justify-items:center;gap:4px;min-width:84px;text-align:center}.pd .av{width:56px;height:56px}
+.bl{width:100%;display:grid;place-content:center;border-radius:10px 10px 0 0;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 40%,transparent),transparent);font-size:26px}
+.p0 .bl{height:96px}.p1 .bl{height:72px}.p2 .bl{height:56px}
+.br{display:inline-block;vertical-align:middle;width:56px;height:6px;margin-right:6px;border-radius:9px;background:var(--line);overflow:hidden}.br i{display:block;height:100%}
+.bd{display:inline-block;margin-left:6px;padding:0 8px;border-radius:99px;background:var(--line);font-size:11px;line-height:18px;white-space:nowrap}
+tr.up{animation:flash 1.8s}@keyframes flash{0%,40%{background:color-mix(in srgb,var(--gold) 35%,transparent)}}.ar{color:#2fcf72;margin-left:4px}
+.tm{position:relative;flex:none;width:64px;height:64px;cursor:pointer}.tm svg{width:100%;height:100%}.tm span{position:absolute;inset:0;display:grid;place-items:center;font:600 13px Outfit,system-ui,sans-serif;font-variant-numeric:tabular-nums}#rg{transition:stroke-dashoffset .5s linear,stroke .5s}
+.bs{position:fixed;width:7px;height:7px;border-radius:2px;z-index:9;pointer-events:none;animation:bs .7s ease-out forwards}@keyframes bs{to{transform:translate(var(--dx),var(--dy)) rotate(300deg);opacity:0}}
+.mute{color:var(--mute);font-size:13px}
+.cf{position:fixed;top:-20px;width:8px;height:14px;z-index:9;pointer-events:none;animation:fall linear forwards}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.cf,.bs{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class='wh' title='Clique para trocar o logo' onclick='up(d=>{S.logo=d;save();logo()})'></div><div style='flex:1;min-width:0'><input id='gn' aria-label='Nome do grupo' placeholder='Nome do grupo' oninput='S.grp=this.value;save()'><input id="tn" aria-label="Nome do torneio" oninput="S.name=this.value;save()"></div><button onclick="th()" aria-label="Alternar tema">◐</button></header>
+<main id="app"></main>
+</div>
+<script>
+const $=s=>document.querySelector(s),M={W:['#f4e9b8','Branco'],U:['#3b9cff','Azul'],B:['#9a7bbd','Preto'],R:['#ff5438','Vermelho'],G:['#2fcf72','Verde']},K=Object.keys(M);
+let S={name:'Meu Torneio de Magic',rounds:0,players:[],rs:[],cur:0,done:false},nc='W';
+try{const s=JSON.parse(localStorage.getItem('mtg-swiss'));if(s&&s.players)S=s}catch(e){}
+try{const t=localStorage.getItem('mtg-th');if(t)document.documentElement.dataset.theme=t}catch(e){}
+const save=()=>{try{localStorage.setItem('mtg-swiss',JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const P=id=>S.players.find(p=>p.id==id),nid=()=>S.players.reduce((m,p)=>Math.max(m,p.id),0)+1;
+const orb=(c,s)=>`<span class="orb${s?' sm':''}" style="--c:${M[c][0]}">${c}</span>`;
+function th(){const r=document.documentElement,d=r.dataset.theme?r.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=d?'light':'dark';try{localStorage.setItem('mtg-th',r.dataset.theme)}catch(e){}}
+function stand(){
+  const m={};S.players.forEach(p=>m[p.id]={p,pts:0,w:0,d:0,l:0,by:0,o:[],gw:0,gp:0});
+  S.rs.forEach(r=>r.forEach(x=>{
+    if(!x.r)return;const A=m[x.a];
+    if(x.b==null){A.pts+=3;A.w++;A.by++;return}
+    const B=m[x.b],ga=x.ga??(x.r=='a'?2:x.r=='b'?0:1),gb=x.gb??(x.r=='b'?2:x.r=='a'?0:1);A.o.push(x.b);B.o.push(x.a);A.gw+=ga;B.gw+=gb;A.gp+=ga+gb;B.gp+=ga+gb;
+    if(x.r=='a'){A.pts+=3;A.w++;B.l++}else if(x.r=='b'){B.pts+=3;B.w++;A.l++}else{A.pts++;B.pts++;A.d++;B.d++}
+  }));
+  const mw=o=>{const n=o.w+o.d+o.l-o.by;return n>0?Math.max(.33,(o.pts-3*o.by)/(3*n)):.33};
+  const a=Object.values(m);
+  a.forEach(x=>x.omw=x.o.length?x.o.reduce((s,i)=>s+mw(m[i]),0)/x.o.length:0);a.forEach(x=>x.gwp=x.gp?x.gw/x.gp:0);
+  return a.sort((x,y)=>y.pts-x.pts||y.omw-x.omw||y.gwp-x.gwp||x.p.name.localeCompare(y.p.name));
+}
+function pair(){
+  let l=stand().map(x=>x.p.id);
+  if(!S.rs.length)l.sort(()=>Math.random()-.5);
+  let bye=null;
+  if(l.length%2){
+    const had=id=>S.rs.some(r=>r.some(m=>m.a==id&&m.b==null));
+    for(let i=l.length-1;i>=0;i--)if(!had(l[i])){bye=l[i];break}
+    if(bye==null)bye=l[l.length-1];
+    l=l.filter(i=>i!=bye);
+  }
+  const pl=(a,b)=>S.rs.some(r=>r.some(m=>m.a==a&&m.b==b||m.a==b&&m.b==a));
+  let n=0;
+  const go=q=>{if(!q.length)return[];if(++n>5e4)return null;const[a,...r]=q;for(let i=0;i<r.length;i++){if(pl(a,r[i]))continue;const t=go(r.filter((_,j)=>j!=i));if(t)return[[a,r[i]],...t]}return null};
+  let ps=go(l);
+  if(!ps){ps=[];for(let i=0;i<l.length;i+=2)ps.push([l[i],l[i+1]])}
+  const out=ps.map(([a,b])=>({a,b,r:null}));
+  if(bye!=null)out.push({a:bye,b:null,r:'a'});
+  return out;
+}
+function pick(c){nc=c;document.querySelectorAll('.pk').forEach(b=>b.classList.toggle('sel',b.dataset.c==c))}
+function cyc(id,b){const p=P(id);p.c=K[(K.indexOf(p.c)+1)%5];b.style.setProperty('--c',M[p.c][0]);b.textContent=p.c;save()}
+function add(){const n=$('#pn').value.trim();if(!n)return $('#pn').focus();S.players.push({id:nid(),name:n,deck:$('#pd').value.trim(),c:nc});pick(K[(K.indexOf(nc)+1)%5]);save();render();$('#pl').lastElementChild.classList.add('pop');$('#pn').focus()}
+function del(id){S.players=S.players.filter(p=>p.id!=id);save();render()}
+function demo(){['Jace','Liliana','Chandra','Nissa','Gideon','Teferi','Garruk','Ajani'].forEach((n,i)=>S.players.push({id:nid(),name:n,deck:'',c:K[i%5]}));save();render()}
+function start(){S.rounds=S.rounds||Math.max(1,Math.ceil(Math.log2(S.players.length)));S.rs=[pair()];S.cur=0;S.done=false;save();render(1)}
+function next(){
+  if(S.rs.length>=S.rounds){S.done=true;save();render();confetti();return}
+  S.rs.push(pair());S.cur=S.rs.length-1;save();render(1)
+}
+function res(i,v){const m=S.rs[S.cur][i];m.r=m.r==v?null:v;save();render();const e=$('[data-m="'+i+'"]');e&&e.classList.add('pop')}
+function reset(b){if(!b.dataset.a){b.dataset.a=1;b.textContent='Tem certeza? Clique de novo';setTimeout(()=>{b.dataset.a='';b.textContent='Novo torneio'},3000);return}S.rs=[];S.cur=0;S.done=false;S.rounds=0;S.ts=[];S.te=0;S.pz=0;save();render()}
+function confetti(n=80){const c=['#e8b94a','#8f7cff','#ff5438','#3b9cff','#2fcf72'];for(let i=0;i<n;i++){const e=document.createElement('i');e.className='cf';e.style.cssText=`left:${Math.random()*100}vw;background:${c[i%5]};animation-duration:${2.5+Math.random()*3}s;animation-delay:${Math.random()*1.5}s`;document.body.append(e);setTimeout(()=>e.remove(),8000)}}
+function setup(){
+  const n=S.players.length,auto=Math.max(1,Math.ceil(Math.log2(Math.max(n,2))));
+  return `<section class="card"><h2>Jogadores</h2><div class="row" style="flex-wrap:wrap"><input id="pn" placeholder="Apelido do jogador" style="flex:2 1 150px" onkeydown="event.key=='Enter'&&add()"><input id="pd" placeholder="Deck (opcional)" style="flex:2 1 150px" onkeydown="event.key=='Enter'&&add()"><span class="row">${K.map(c=>`<button class="orb pk${c==nc?' sel':''}" data-c="${c}" style="--c:${M[c][0]}" title="${M[c][1]}" onclick="pick('${c}')">${c}</button>`).join('')}</span><button onclick='up(d=>{nim=d;this.textContent="✓"})' title='Foto do jogador'>📷</button><button class="pri" onclick="add()">Adicionar</button></div>
+  <div id="pl">${S.players.map(p=>`<div class='card pr tilt'>${p.im?ava(p,1):''}<button class="orb" style="--c:${M[p.c][0]}" title="Trocar cor" onclick="cyc(${p.id},this)">${p.c}</button><div style="flex:1;min-width:0;display:grid;gap:6px"><input value="${esc(p.name)}" oninput="P(${p.id}).name=this.value;save()"><input value="${esc(p.deck)}" placeholder="Deck" oninput="P(${p.id}).deck=this.value;save()"></div><div class='col'><button onclick='av(${p.id})' title='Foto'>📷</button><button class='${p.me?'on':''}' onclick='me(${p.id})' title='Esta mesa é minha: fica destacada'>★</button><button onclick="del(${p.id})" title="Remover" aria-label="Remover">✕</button></div></div>`).join('')}</div>${n?'':'<div class="empty"><div class="stk"><i></i><i></i><i></i></div><p class="mute">Nenhum jogador ainda. Adicione pelo menos 2 para montar a primeira rodada.</p></div>'}</section>
+  <section class="card row" style="margin-top:16px;flex-wrap:wrap;justify-content:space-between"><label class="row">Rodadas <input id="rd" type="number" min="1" max="12" style="width:84px" value="${S.rounds||''}" placeholder="${auto}" oninput="S.rounds=+this.value||0;save()"></label><label class='row'>Minutos <input type='number' min='5' max='120' style='width:84px' value='${S.min||50}' oninput='S.min=+this.value||50;save()'></label><span class="row"><button onclick="demo()">Exemplo</button><button class="pri" ${n<2?'disabled':''} onclick="start()">Iniciar torneio</button></span></section>`
+}
+function play(){
+  const r=S.rs[S.cur],done=r.every(m=>m.r),last=S.cur==S.rs.length-1,st=stand();
+  const side=(id,w,l)=>{const p=P(id);return `<div class="sd${w?' w':l?' l':''}" style="--c:${M[p.c][0]}">${orb(p.c)}<div><b>${esc(p.name)}</b><small>${esc(p.deck||M[p.c][1])}</small></div>${w?'<span style="margin-left:auto">👑</span>':''}</div>`};
+  const fn=id=>esc(P(id).name.split(' ')[0]);
+  const ms=r.map((m,i)=>m.b==null?`<div class="card m" data-m="${i}" style="--i:${i}">${side(m.a,1)}<div class="vs">bye: vitória automática</div></div>`:`<div class="card m" data-m="${i}" style="--i:${i}">${side(m.a,m.r=='a',m.r=='b')}<div class="vs">vs</div>${side(m.b,m.r=='b',m.r=='a')}<div class="bt"><button class="${m.r=='a'?'on':''}" onclick="res(${i},'a')">${fn(m.a)} venceu</button><button class="${m.r=='d'?'on':''}" onclick="res(${i},'d')">Empate</button><button class="${m.r=='b'?'on':''}" onclick="res(${i},'b')">${fn(m.b)} venceu</button></div></div>`).join('');
+  const tb=st.map((x,i)=>`<tr><td class="rk">${['🥇','🥈','🥉'][i]||i+1}</td><td><div class="row">${orb(x.p.c,1)}<span>${esc(x.p.name)}</span></div></td><td><b>${x.pts}</b></td><td>${x.w}-${x.d}-${x.l}</td><td>${(x.omw*100).toFixed(1)}%</td></tr>`).join('');
+  const ch=S.done?`<section class="card champ"><div class="t">🏆</div><h2>${esc(st[0].p.name)}</h2><p>Campeão de ${esc(S.name)} com ${st[0].pts} pontos</p><button class="pri" onclick="confetti()">Comemorar</button></section>`:'';
+  const nb=S.done||!last?'':`<button class="pri" ${done?'':'disabled'} onclick="next()">${S.rs.length>=S.rounds?'Finalizar torneio':'Próxima rodada'}</button>`;
+  return `${ch}<section><div class="row" style="justify-content:space-between;flex-wrap:wrap"><h2>Rodada ${S.cur+1} de ${S.rounds}</h2><div class="tabs">${S.rs.map((_,i)=>`<button class="${i==S.cur?'on':''}" onclick="S.cur=${i};render()">R${i+1}</button>`).join('')}</div></div><div class="bar"><i style="width:${r.filter(m=>m.r).length/r.length*100}%"></i></div><div class="mg">${ms}</div><div class="row" style="justify-content:flex-end;margin-top:14px">${nb}</div></section>
+  <section class="card" style="margin-top:22px"><h2>Classificação</h2><div style="overflow-x:auto"><table><thead><tr><th>#<th>Jogador<th>Pts<th>V-E-D<th title="Média de vitórias dos oponentes">OMW</thead><tbody>${tb}</tbody></table></div><p class="mute">Vitória vale 3 pontos, empate 1 e bye conta como vitória. Desempate por OMW, a média de vitórias dos oponentes.</p></section>
+  <div class="row" style="justify-content:center;margin-top:24px"><button onclick="reset(this)">Novo torneio</button></div>`
+}
+function render(d){const a=$('#app');a.className=d?'deal':'';a.innerHTML=S.rs.length?play():setup();tick()}
+$('.wh').innerHTML=K.map((c,i)=>`<i style="--k:${i};--c:${M[c][0]}"></i>`).join('');
+let pr={},nim='';
+const ava=(p,s)=>`<span class='av${s?' sm':''}' style='--c:${M[p.c][0]}'>${p.im?`<img src='${p.im}' alt=''>`:p.c}</span>`;
+const SC=[['a',2,0,'2-0'],['a',2,1,'2-1'],['d',1,1,'Empate'],['b',1,2,'1-2'],['b',0,2,'0-2']];
+function up(cb){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(im.width,im.height);c.width=c.height=96;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,96,96);cb(c.toDataURL('image/jpeg',.8))};im.src=r.result};r.readAsDataURL(f)};i.click()}
+function av(id){up(d=>{P(id).im=d;save();render()})}
+function me(id){S.players.forEach(p=>p.me=p.id==id&&!p.me);save();render()}
+function add(){const n=$('#pn').value.trim();if(!n)return $('#pn').focus();S.players.push({id:nid(),name:n,deck:$('#pd').value.trim(),c:nc,im:nim});nim='';pick(K[(K.indexOf(nc)+1)%5]);save();render();$('#pl').lastElementChild.classList.add('pop');$('#pn').focus()}
+function logo(){const w=$('.wh');w.classList.toggle('lg',!!S.logo);if(S.logo)w.innerHTML=`<img src='${S.logo}' alt=''>`}
+function bd(st){const o={},g=x=>x.w+x.d+x.l;st.forEach(x=>o[x.p.id]=[]);st.forEach(x=>{if(g(x)>1&&!x.l)o[x.p.id].push('🔥 Invicto');if(x.d>1&&x.d==Math.max(...st.map(y=>y.d)))o[x.p.id].push('🕊 Pacifista')});if(st.length>3&&g(st[st.length-1])>1)o[st[st.length-1].p.id].push('🏮 Lanterna');let b=null;S.rs.forEach((r,i)=>r.forEach(m=>{if(m.t&&m.b!=null&&(m.r=='a'||m.r=='b')&&S.ts&&S.ts[i]){const d=m.t-S.ts[i];if(!b||d<b.d)b={d,id:m.r=='a'?m.a:m.b}}}));if(b)o[b.id].push('⚡ Mais rápido');return o}
+function gen(f){const a=$('#app');a.className='';a.innerHTML=`<div class='mg'>${`<div class='card sk'></div>`.repeat(Math.ceil(S.players.length/2))}</div>`;setTimeout(()=>{f();(S.ts=S.ts||[])[S.rs.length-1]=S.te=Date.now();S.te+=(S.min||50)*6e4;S.pz=0;save();render(1)},650)}
+function start(){S.rounds=S.rounds||Math.max(1,Math.ceil(Math.log2(S.players.length)));gen(()=>{S.rs=[pair()];S.cur=0;S.done=false;S.ts=[]})}
+function next(){if(S.rs.length>=S.rounds){S.done=true;S.te=0;save();render();confetti(90);return}gen(()=>{S.rs.push(pair());S.cur=S.rs.length-1})}
+function res(i,k,ev){const m=S.rs[S.cur][i],[v,ga,gb]=SC[k],same=m.r==v&&m.ga==ga&&m.gb==gb;Object.assign(m,same?{r:null,ga:null,gb:null,t:0}:{r:v,ga,gb,t:Date.now()});save();render();const e=$(`[data-m='${i}']`);e&&e.classList.add('pop');same||burst(ev.clientX,ev.clientY)}
+function burst(x,y){const c=['#e8b94a','#8f7cff','#ff5438','#3b9cff','#2fcf72'];for(let i=0;i<18;i++){const e=document.createElement('i'),a=Math.random()*6.28,d=40+Math.random()*70;e.className='bs';e.style.cssText=`left:${x}px;top:${y}px;background:${c[i%5]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px`;document.body.append(e);setTimeout(()=>e.remove(),800)}}
+function tg(){if(S.pz){S.te=Date.now()+S.pz;S.pz=0}else S.pz=Math.max(1,S.te-Date.now());save();tick()}
+function tick(){const t=$('#tt'),g=$('#rg');if(!t||!S.te)return;const rem=S.pz||Math.max(0,S.te-Date.now()),f=Math.min(1,rem/((S.min||50)*6e4)),s=Math.ceil(rem/1e3);g.style.strokeDashoffset=170*(1-f);g.style.stroke=f>.5?'#2fcf72':f>.2?'#e8b94a':'#ff5438';t.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+async function shr(b){const t='🏆 '+S.name+'\n'+stand().slice(0,3).map((x,i)=>['🥇','🥈','🥉'][i]+' '+x.p.name+' ('+x.pts+' pts)').join('\n');try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);b.textContent='Copiado!';setTimeout(()=>b.textContent='Compartilhar',1800)}}catch(e){}}
+function play(){
+const r=S.rs[S.cur],done=r.every(m=>m.r),last=S.cur==S.rs.length-1,st=stand(),bg=bd(st),any=S.rs.some(q=>q.some(m=>m.r));
+const fig=(id,w,l)=>{const p=P(id);return `<div class='fg${w?' w':l?' l':''}' style='--c:${M[p.c][0]}'>${ava(p)}<b>${esc(p.name)}</b><small>${esc(p.deck||M[p.c][1])}</small>${w?`<i class='cr'>👑</i>`:''}</div>`};
+const ms=r.map((m,i)=>{const mine=[m.a,m.b].some(id=>id!=null&&P(id).me),c=`card m${mine?' mine':''}`;if(m.b==null)return `<div class='${c}' data-m='${i}' style='--i:${i}'><div class='duel' style='grid-template-columns:1fr'>${fig(m.a,1)}</div><div class='vs'>bye: vitória automática</div></div>`;return `<div class='${c} tilt' data-m='${i}' style='--i:${i}'><div class='duel'>${fig(m.a,m.r=='a',m.r=='b')}<span class='vs'>vs</span>${fig(m.b,m.r=='b',m.r=='a')}</div><div class='sc'>${SC.map(([v,a,b,t],k)=>`<button class='${m.r==v&&m.ga==a&&m.gb==b?'on':''}' onclick='res(${i},${k},event)'>${t}</button>`).join('')}</div></div>`}).join('');
+const pod=st.length>2&&any?`<div class='podium'>${[1,0,2].map(i=>`<div class='pd p${i} tilt' style='--c:${M[st[i].p.c][0]}'>${ava(st[i].p)}<b>${esc(st[i].p.name)}</b><div class='bl'><span>${['🥇','🥈','🥉'][i]}</span><small>${st[i].pts} pts</small></div></div>`).join('')}</div>`:'';
+const bar=(v,c)=>`<span class='br'><i style='width:${v*100}%;background:${c}'></i></span><small>${Math.round(v*100)}%</small>`;
+const tb=st.map((x,i)=>{const u=pr[x.p.id]!=null&&i<pr[x.p.id];return `<tr${u?` class='up'`:''}><td class='rk'>${i<3?['🥇','🥈','🥉'][i]:i+1}${u?`<small class='ar'>▲</small>`:''}</td><td><div class='row'>${ava(x.p,1)}<span>${esc(x.p.name)}${bg[x.p.id].map(b=>`<small class='bd'>${b}</small>`).join('')}</span></div></td><td><b>${x.pts}</b></td><td>${x.w}-${x.d}-${x.l}</td><td>${bar(x.omw,'var(--ac)')}</td><td>${bar(x.gwp,'var(--gold)')}</td></tr>`}).join('');
+pr={};st.forEach((x,i)=>pr[x.p.id]=i);
+const tm=!S.done&&last&&S.te?`<div class='tm' onclick='tg()' title='Toque para pausar ou retomar'><svg viewBox='0 0 64 64'><circle cx='32' cy='32' r='27' fill='none' stroke='var(--line)' stroke-width='6'/><circle id='rg' cx='32' cy='32' r='27' fill='none' stroke-width='6' stroke-linecap='round' stroke-dasharray='170' transform='rotate(-90 32 32)'/></svg><span id='tt'></span></div>`:'';
+const ch=S.done?`<section class='card champ'><div class='t'>🏆</div><h2>${esc(st[0].p.name)}</h2><p>${S.grp?esc(S.grp)+': ':''}campeão de ${esc(S.name)}</p>${pod}<div class='row' style='justify-content:center'><button class='pri' onclick='shr(this)'>Compartilhar</button><button onclick='confetti(90)'>Comemorar</button></div></section>`:'';
+const nb=S.done||!last?'':`<button class='pri' ${done?'':'disabled'} onclick='next()'>${S.rs.length>=S.rounds?'Finalizar torneio':'Próxima rodada'}</button>`;
+return `${ch}<section><div class='row' style='justify-content:space-between;flex-wrap:wrap'><div class='row' style='gap:14px'><h2 style='margin:0'>Rodada ${S.cur+1} de ${S.rounds}</h2>${tm}</div><div class='tabs'>${S.rs.map((_,i)=>`<button class='${i==S.cur?'on':''}' onclick='S.cur=${i};render(1)'>R${i+1}</button>`).join('')}</div></div><div class='bar' style='margin-top:12px'><i style='width:${r.filter(m=>m.r).length/r.length*100}%'></i></div><div class='mg'>${ms}</div><div class='row' style='justify-content:flex-end;margin-top:14px'>${nb}</div></section><section class='card' style='margin-top:22px'><h2>Classificação</h2>${S.done?'':pod}<div style='overflow-x:auto'><table><thead><tr><th>#<th>Jogador<th>Pts<th>V-E-D<th title='Média de vitórias dos oponentes'>OMW<th title='Vitórias em games'>GW</thead><tbody>${tb}</tbody></table></div><p class='mute'>Vitória vale 3 pontos, empate 1 e bye conta como vitória. Desempate por OMW e depois por GW.</p></section><div class='row' style='justify-content:center;margin-top:24px'><button onclick='reset(this)'>Novo torneio</button></div>`}
+document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.tilt');document.querySelectorAll('.tilt.t').forEach(x=>{if(x!==c){x.classList.remove('t');x.style.transform=''}});if(!c||e.pointerType=='touch')return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.classList.add('t');c.style.transform=`perspective(700px) rotateX(${-y*8}deg) rotateY(${x*8}deg)`});
+$('#tn').value=S.name;$('#gn').value=S.grp||'';logo();render(1);setInterval(tick,500);
+</script>
+</body>
 </html>
