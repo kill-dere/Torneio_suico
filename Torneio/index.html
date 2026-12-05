@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Torneio Suíço de Magic</title>
+
+    <!-- Descrição e pré-visualização ao compartilhar o link -->
+    <meta
+      name="description"
+      content="Organize seu torneio de Magic: The Gathering em formato suíço, com pódio, classificação e timer."
+    />
+    <meta property="og:title" content="Torneio Suíço de Magic" />
+    <meta
+      property="og:description"
+      content="Emparelhamentos, classificação e pódio do seu torneio de Magic."
+    />
+    <meta name="theme-color" content="#0e1024" />
+
+    <!-- Fontes: Cormorant Garamond (títulos) e Outfit (interface) -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&amp;family=Outfit:wght@400;600&amp;display=swap"
+    />
+
+    <!-- Estilos do site -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <div class="wrap">
+      <!-- Cabeçalho: logo (clique para trocar), nome do grupo, nome do torneio e botão de tema -->
+      <header>
+        <div
+          class="wh"
+          title="Clique para trocar o logo"
+          onclick="up((d) => { S.logo = d; save(); logo(); })"
+        ></div>
+        <div class="titles">
+          <input
+            id="gn"
+            aria-label="Nome do grupo"
+            placeholder="Nome do grupo"
+            oninput="S.grp = this.value; save()"
+          />
+          <input
+            id="tn"
+            aria-label="Nome do torneio"
+            oninput="S.name = this.value; save()"
+          />
+        </div>
+        <button onclick="th()" aria-label="Alternar tema">◐</button>
+      </header>
+
+      <!-- Conteúdo principal: gerado por script.js (função render) -->
+      <main id="app"></main>
+    </div>
+
+    <!-- Lógica do torneio -->
+    <script src="script.js"></script>
+  </body>
+</html>
